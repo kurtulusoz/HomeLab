@@ -78,6 +78,12 @@ flowchart LR
 
 Şemadaki backup bağlantısı referans mimariyi gösterir; repository'de etkin bir kurulum otomasyonu olduğu anlamına gelmez. Tek node tasarımının amacı yüksek erişilebilirlik değil, mevcut donanımı verimli ve sade biçimde kullanmaktır.
 
+<p align="center">
+  <img src="docs/images/homelab_screen.png"
+       alt="HomeLab Infrastructure Dashboard"
+       width="900">
+</p>
+
 ## Referans ortam
 
 Aşağıdaki değerler geçmiş referans kurulumuna aittir; zorunlu gereksinimler veya güncel en son sürümler değildir.
@@ -350,6 +356,12 @@ kubectl apply -f kubernetes/monitoring/uptime-kuma/scrape-config.yaml
 Prometheus üzerinden gerçek target durumunu ve sorguları kontrol edin. Website ve SSL izleme için `monitor_status`, `monitor_response_time` (referansta milisaniye), `monitor_uptime_ratio`, `monitor_cert_days_remaining` ve `monitor_cert_is_valid` metriklerini kullanın. CDN üzerinden görülen public sertifika tarihleri origin sertifikalarından farklı olabilir.
 
 ### Grafana dashboard'ları
+
+<p align="center">
+  <img src="docs/images/grafana.png"
+       alt="HomeLab Infrastructure Dashboard"
+       width="900">
+</p>
 
 [Grafana dashboard dizininde](grafana/dashboards/) yedi özel JSON dosyası bulunur:
 

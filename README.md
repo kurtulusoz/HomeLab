@@ -78,6 +78,12 @@ flowchart LR
 
 The backup path in the diagram describes the reference architecture, not an enabled installer in this repository. The single-node design prioritizes simplicity and efficient use of existing hardware rather than high availability.
 
+<p align="center">
+  <img src="docs/images/homelab_screen.png"
+       alt="HomeLab Infrastructure Dashboard"
+       width="900">
+</p>
+
 ## Reference environment
 
 The following values are historical reference settings, not mandatory requirements or the latest available versions.
@@ -350,6 +356,12 @@ kubectl apply -f kubernetes/monitoring/uptime-kuma/scrape-config.yaml
 Check the actual target status and queries in Prometheus. Use `monitor_status`, `monitor_response_time` (milliseconds in the reference), `monitor_uptime_ratio`, `monitor_cert_days_remaining` and `monitor_cert_is_valid` for website and SSL monitoring. Certificate dates observed through a public CDN may differ from origin certificates.
 
 ### Grafana dashboards
+
+<p align="center">
+  <img src="docs/images/grafana.png"
+       alt="HomeLab Infrastructure Dashboard"
+       width="900">
+</p>
 
 Seven custom dashboard JSON files are included in [grafana/dashboards/](grafana/dashboards/):
 

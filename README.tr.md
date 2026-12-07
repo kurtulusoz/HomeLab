@@ -1,3 +1,10 @@
+![Validation](https://github.com/kurtulusoz/HomeLab/actions/workflows/validate.yml/badge.svg)
+![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Platform](https://img.shields.io/badge/Platform-Linux-orange)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-K3s-326CE5)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+![Monitoring](https://img.shields.io/badge/Monitoring-Prometheus-E6522C)
+
 # HomeLab — Kendi Sunucunda Barındırılan Altyapı Rehberi
 
 [English](README.md) | [Türkçe](README.tr.md)

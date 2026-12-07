@@ -1,0 +1,48 @@
+services:
+  cadvisor:
+    image: ghcr.io/google/cadvisor@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    container_name: cadvisor
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8085:8080"
+      - "${CADVISOR_BRIDGE_IP:-172.22.0.1}:8085:8080"
+
+    privileged: true
+    cgroup: host
+
+    devices:
+      - /dev/kmsg:/dev/kmsg
+
+    volumes:
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+
+    command:
+      - "--docker_only=true"
+      - "--housekeeping_interval=30s"
+      - "--store_container_labels=false"
+      - "--whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service"
+
+    environment:
+      TZ: ${TZ:-UTC}
+
+    cpus: 1.0
+    mem_limit: 512m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  default:
+    name: cadvisor_default
+    ipam:
+      config:
+        - subnet: ${CADVISOR_BRIDGE_SUBNET:-172.22.0.0/16}
+          gateway: ${CADVISOR_BRIDGE_IP:-172.22.0.1}

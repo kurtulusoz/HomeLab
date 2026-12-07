@@ -1,0 +1,12 @@
+[Unit]
+Description=Monthly Contabo Repository Full Data Integrity Check
+
+[Timer]
+OnCalendar=*-*-01 05:30:00 Europe/Istanbul
+Persistent=true
+AccuracySec=1s
+RandomizedDelaySec=0
+Unit=homelab-contabo-integrity@full.service
+
+[Install]
+WantedBy=timers.target

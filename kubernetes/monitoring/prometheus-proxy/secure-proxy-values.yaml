@@ -1,0 +1,67 @@
+prometheus:
+  service:
+    targetPort: 19091
+
+  prometheusSpec:
+    listenLocal: true
+    enableAdminAPI: true
+
+    configMaps:
+      - prometheus-api-proxy
+
+    containers:
+      - name: prometheus
+        readinessProbe:
+          httpGet:
+            path: /-/ready
+            port: 19091
+            scheme: HTTP
+        livenessProbe:
+          httpGet:
+            path: /-/healthy
+            port: 19091
+            scheme: HTTP
+        startupProbe:
+          httpGet:
+            path: /-/ready
+            port: 19091
+            scheme: HTTP
+
+      - name: prometheus-api-proxy
+        image: nginxinc/nginx-unprivileged:1.28-alpine
+        imagePullPolicy: IfNotPresent
+
+        command:
+          - nginx
+        args:
+          - -c
+          - /etc/prometheus/configmaps/prometheus-api-proxy/nginx.conf
+          - -g
+          - daemon off;
+
+        ports:
+          - name: api-proxy
+            containerPort: 19091
+            protocol: TCP
+
+        volumeMounts:
+          - name: configmap-prometheus-api-proxy
+            mountPath: /etc/prometheus/configmaps/prometheus-api-proxy
+            readOnly: true
+
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 101
+          runAsGroup: 101
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL

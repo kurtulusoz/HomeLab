@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly Contabo Repository Structure Check
+
+[Timer]
+OnCalendar=Wed *-*-* 05:00:00 Europe/Istanbul
+Persistent=true
+AccuracySec=1s
+RandomizedDelaySec=0
+Unit=homelab-contabo-integrity@standard.service
+
+[Install]
+WantedBy=timers.target

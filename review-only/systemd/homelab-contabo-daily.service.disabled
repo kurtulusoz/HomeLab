@@ -1,0 +1,24 @@
+[Unit]
+Description=HomeLab Contabo Daily Database Backup
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/mnt/homelab
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+
+ExecStart=/usr/local/libexec/homelab-backup/backup-orchestrator.sh daily
+
+TimeoutStartSec=3600
+TimeoutStopSec=120
+
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=homelab-contabo-daily

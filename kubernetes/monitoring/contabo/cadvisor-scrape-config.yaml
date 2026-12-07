@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: contabo-cadvisor
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  scrapeInterval: 30s
+  scrapeTimeout: 15s
+  staticConfigs:
+    - targets:
+        - 100.64.0.20:8085
+      labels:
+        job: contabo-cadvisor
+        instance: contabo
+        server: contabo
+        environment: vps
+        provider: contabo

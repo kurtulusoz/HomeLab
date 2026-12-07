@@ -1,0 +1,43 @@
+services:
+  samba:
+    image: dperson/samba
+    container_name: samba_nas
+    restart: unless-stopped
+    ports:
+    - ${NAS_BIND_IP:?set NAS_BIND_IP}:139:139
+    - ${NAS_BIND_IP:?set NAS_BIND_IP}:445:445
+    command:
+    - -u
+    - ${SAMBA_USER:?set SAMBA_USER};${SAMBA_PASSWORD:?set SAMBA_PASSWORD}
+    - -u
+    - ${SAMBA_SECOND_USER:?set SAMBA_SECOND_USER};${SAMBA_SECOND_PASSWORD:?set SAMBA_SECOND_PASSWORD}
+    - -s
+    - data;/data;yes;no;no;all;${SAMBA_USER}
+    - -s
+    - media;/media;yes;no;no;${SAMBA_USER},${SAMBA_SECOND_USER}
+    volumes:
+    - ${NAS_MOUNT:?set NAS_MOUNT}/data:/data
+    - ${NAS_MOUNT:?set NAS_MOUNT}/media:/media
+    network_mode: bridge
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '5'
+  jellyfin:
+    image: linuxserver/jellyfin
+    container_name: jellyfin_media
+    restart: unless-stopped
+    environment:
+    - PUID=${PUID:?set PUID}
+    - PGID=${PGID:?set PGID}
+    - TZ=${TZ:-UTC}
+    volumes:
+    - ${NAS_MOUNT:?set NAS_MOUNT}/media:/media:ro
+    - ./tools/config/jellyfin:/config
+    network_mode: host
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '5'

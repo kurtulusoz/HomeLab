@@ -1,0 +1,23 @@
+services:
+  adguardhome:
+    image: adguard/adguardhome:latest
+    container_name: adguardhome
+    restart: unless-stopped
+
+    ports:
+      - "${HOMELAB_LAN_IP:?set HOMELAB_LAN_IP}:53:53/tcp"
+      - "${HOMELAB_LAN_IP:?set HOMELAB_LAN_IP}:53:53/udp"
+      - "127.0.0.1:3001:80/tcp"
+
+    environment:
+      TZ: ${TZ:-UTC}
+
+    volumes:
+      - ./conf:/opt/adguardhome/conf
+      - ./work:/opt/adguardhome/work
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

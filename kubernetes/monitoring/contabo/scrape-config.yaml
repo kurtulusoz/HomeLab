@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: contabo-node-exporter
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  scrapeInterval: 30s
+  scrapeTimeout: 10s
+  staticConfigs:
+    - targets:
+        - 100.64.0.20:9100
+      labels:
+        job: contabo-node-exporter
+        instance: contabo
+        environment: vps
+        provider: contabo

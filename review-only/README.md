@@ -1,0 +1,3 @@
+# Backup and migration source reference — disabled
+
+All scripts in this directory intentionally exit before executing. Unit files have a `.disabled` suffix. Do not remove those guards or install these files on a live host. The original backup chain requires local configuration, LUKS and filesystem identifiers, repository credentials, remote restricted SSH helpers, server-side DB/config exports, exclusion files and independent restore testing. Example addresses and UUIDs are not deployment settings. Original deletion safeguards are retained. The rotation script is historical and contains a removed-service branch. No real backup/restore or destructive action was executed.

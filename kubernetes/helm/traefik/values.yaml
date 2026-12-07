@@ -1,0 +1,46 @@
+deployment:
+  replicas: 1
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+ingressRoute:
+  dashboard:
+    enabled: false
+service:
+  spec:
+    type: ClusterIP
+ports:
+  web:
+    port: 8000
+    hostPort: 80
+    exposedPort: 80
+  websecure:
+    port: 8443
+    hostPort: 443
+    exposedPort: 443
+providers:
+  kubernetesCRD:
+    enabled: true
+  kubernetesIngress:
+    enabled: true
+  kubernetesGateway:
+    enabled: false
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+log:
+  level: INFO
+accessLog:
+  enabled: true
+additionalArguments:
+- --global.aliasheadersstrategy=delete
+- --providers.kubernetescrd.safenaming=true
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1

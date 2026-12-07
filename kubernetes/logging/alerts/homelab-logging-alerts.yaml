@@ -1,0 +1,178 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-logging-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+    app: homelab-logging
+spec:
+  groups:
+    - name: homelab.logging.availability
+      interval: 30s
+      rules:
+
+        - alert: HomeLabLokiDown
+          expr: |
+            up{namespace="logging",job="loki"} == 0
+            or absent(up{namespace="logging",job="loki"})
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "HomeLab Loki is unavailable"
+            description: "Loki metrics endpoint is down or missing."
+
+        - alert: HomeLabAlloyDown
+          expr: |
+            up{namespace="logging",job="alloy"} == 0
+            or absent(up{namespace="logging",job="alloy"})
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "HomeLab Alloy is unavailable"
+            description: "Alloy metrics endpoint is down or missing."
+
+        - alert: HomeLabAlloyComponentUnhealthy
+          expr: |
+            sum(alloy_component_controller_running_components{
+              namespace="logging",job="alloy",
+              health_type="unhealthy"
+            }) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Alloy has unhealthy components"
+            description: "One or more Alloy components are unhealthy."
+
+        - alert: HomeLabDockerLogBridgeDown
+          expr: |
+            homelab_docker_log_bridge_up == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Docker log bridge is not running"
+            description: "The host Docker log collection service is down."
+
+        - alert: HomeLabLoggingMetricsStale
+          expr: |
+            (time() - homelab_logging_metrics_timestamp_seconds > 180)
+            or absent(homelab_logging_metrics_timestamp_seconds)
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Logging host metrics are stale or missing"
+            description: "The logging metrics collector is not updating."
+
+    - name: homelab.logging.delivery
+      interval: 30s
+      rules:
+
+        - alert: HomeLabAlloyDroppedLogs
+          expr: |
+            sum(increase(loki_write_dropped_entries_total{
+              namespace="logging",job="alloy"
+            }[5m])) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "Alloy dropped log entries"
+            description: "Alloy reported log delivery losses."
+
+        - alert: HomeLabAlloyDeliveryRetries
+          expr: |
+            sum(increase(loki_write_batch_retries_total{
+              namespace="logging",job="alloy"
+            }[5m])) > 3
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Repeated Alloy delivery retries"
+            description: "Alloy is repeatedly retrying log delivery."
+
+    - name: homelab.logging.storage
+      interval: 30s
+      rules:
+
+        - alert: HomeLabLokiChunkFlushFailure
+          expr: |
+            sum(increase(loki_ingester_chunks_flush_failures_total{
+              namespace="logging",job="loki"
+            }[5m])) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "Loki chunk flush failed"
+            description: "Loki reported a chunk storage flush failure."
+
+        - alert: HomeLabLokiWALDiskFull
+          expr: |
+            sum(increase(loki_ingester_wal_disk_full_failures_total{
+              namespace="logging",job="loki"
+            }[5m])) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "Loki WAL disk full failure"
+            description: "Loki reported insufficient WAL disk space."
+
+        - alert: HomeLabLokiRetentionStalled
+          expr: |
+            time() -
+            (
+              loki_compactor_apply_retention_last_successful_run_timestamp_seconds{
+                namespace="logging",job="loki"
+              } > 0
+            ) > 3600
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Loki retention execution is delayed"
+            description: "No successful retention execution in the last hour."
+
+        - alert: HomeLabLoggingDiskHigh
+          expr: |
+            (
+              100 * (
+                1 -
+                node_filesystem_avail_bytes{mountpoint="/mnt/homelab"}
+                /
+                node_filesystem_size_bytes{mountpoint="/mnt/homelab"}
+              ) >= 80
+            )
+            and
+            (
+              100 * (
+                1 -
+                node_filesystem_avail_bytes{mountpoint="/mnt/homelab"}
+                /
+                node_filesystem_size_bytes{mountpoint="/mnt/homelab"}
+              ) < 90
+            )
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "HomeLab storage usage is high"
+            description: "The HomeLab filesystem usage is above 80 percent."
+
+        - alert: HomeLabLoggingDiskCritical
+          expr: |
+            100 * (
+              1 -
+              node_filesystem_avail_bytes{mountpoint="/mnt/homelab"}
+              /
+              node_filesystem_size_bytes{mountpoint="/mnt/homelab"}
+            ) >= 90
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "HomeLab storage usage is critical"
+            description: "The HomeLab filesystem usage is above 90 percent."

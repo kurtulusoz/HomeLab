@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: homelab-alloy
+  namespace: logging
+  labels:
+    release: monitoring
+    app: homelab-logging
+spec:
+  jobLabel: app.kubernetes.io/name
+
+  namespaceSelector:
+    matchNames:
+      - logging
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+      app.kubernetes.io/instance: alloy
+
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s
+
+      relabelings:
+        - sourceLabels:
+            - __meta_kubernetes_service_name
+          regex: alloy
+          action: keep

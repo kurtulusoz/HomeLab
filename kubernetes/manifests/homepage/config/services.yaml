@@ -1,0 +1,417 @@
+- System Resources:
+  - CPU Usage:
+      icon: mdi-cpu-64-bit-#EF4444
+      description: AMD Ryzen 5 PRO 2400GE
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Usage
+          query: 100 * (1 - avg(rate(node_cpu_seconds_total{job="node-exporter",instance="192.168.50.10:9100",mode="idle"}[5m])))
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+  - Memory Usage:
+      icon: mdi-memory-#A78BFA
+      description: Physical Memory - 21.91 GiB
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Used
+          query: 100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter",instance="192.168.50.10:9100"}
+            / node_memory_MemTotal_bytes{job="node-exporter",instance="192.168.50.10:9100"})
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+  - System Disk:
+      icon: mdi-harddisk-#60A5FA
+      description: NVMe - Ubuntu OS
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Used
+          query: 100 * (1 - node_filesystem_avail_bytes{job="node-exporter",instance="192.168.50.10:9100",mountpoint="/"}
+            / node_filesystem_size_bytes{job="node-exporter",instance="192.168.50.10:9100",mountpoint="/"})
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+        - label: Available
+          query: node_filesystem_avail_bytes{job="node-exporter",instance="192.168.50.10:9100",mountpoint="/"}
+          format:
+            type: bbytes
+  - HomeLab Storage:
+      icon: mdi-database-#22C55E
+      description: 2 TB - Persistent Data
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Used
+          query: 100 * (1 - node_filesystem_avail_bytes{job="node-exporter",instance="192.168.50.10:9100",mountpoint="/mnt/homelab"}
+            / node_filesystem_size_bytes{job="node-exporter",instance="192.168.50.10:9100",mountpoint="/mnt/homelab"})
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+        - label: Available
+          query: node_filesystem_avail_bytes{job="node-exporter",instance="192.168.50.10:9100",mountpoint="/mnt/homelab"}
+          format:
+            type: bbytes
+- Home Services:
+  - Jellyfin:
+      icon: jellyfin.png
+      href: https://media.lab.example
+      description: Media Server
+  - Samba:
+      icon: mdi-folder-network-#FBBF24
+      description: NAS File Server
+- Infrastructure:
+  - Headlamp:
+      icon: kubernetes.png
+      href: https://k8s.lab.example
+      description: Kubernetes Management
+  - Ubuntu:
+      icon: mdi-ubuntu-#E95420
+      description: Ubuntu 26.04.1 LTS
+  - Docker:
+      icon: mdi-docker-#2496ED
+      description: Docker Engine 29.10.1
+- Monitoring:
+  - Uptime Kuma:
+      icon: uptime-kuma.png
+      href: https://status.lab.example
+      description: Service Availability Monitoring
+      widget:
+        type: uptimekuma
+        url: http://uptime-kuma.management.svc.cluster.local:3001
+        slug: homelab
+        fields:
+        - up
+        - down
+        - uptime
+  - Contabo Websites:
+      icon: uptime-kuma.png
+      href: https://status.lab.example/status/contabo
+      description: Contabo Website and SSL Monitoring
+      widget:
+        type: uptimekuma
+        url: http://uptime-kuma.management.svc.cluster.local:3001
+        slug: contabo
+        fields:
+        - up
+        - down
+        - uptime
+  - Grafana:
+      icon: grafana.png
+      href: https://grafana.lab.example
+      description: Infrastructure and Kubernetes Monitoring
+  - Prometheus:
+      icon: prometheus.png
+      description: Metrics Collection & Monitoring
+      widget:
+        type: prometheus
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        fields:
+        - targets_up
+        - targets_down
+        - targets_total
+  - Contabo Backup:
+      icon: mdi-shield-check-#22C55E
+      href: https://grafana.lab.example/d/homelab-backup-monitoring
+      description: Restic Backup & Recovery Monitoring
+- System Overview:
+  - Temperature:
+      icon: mdi-thermometer-#F97316
+      description: Hardware Sensors
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: CPU
+          query: node_hwmon_temp_celsius{job="node-exporter",instance="192.168.50.10:9100",sensor="temp1"}
+            * on(instance,job,chip) group_left node_hwmon_chip_names{job="node-exporter",instance="192.168.50.10:9100",chip_name="k10temp"}
+          format:
+            type: number
+            suffix: °C
+            options:
+              maximumFractionDigits: 1
+        - label: GPU
+          query: node_hwmon_temp_celsius{job="node-exporter",instance="192.168.50.10:9100",sensor="temp1"}
+            * on(instance,job,chip) group_left node_hwmon_chip_names{job="node-exporter",instance="192.168.50.10:9100",chip_name="amdgpu"}
+          format:
+            type: number
+            suffix: °C
+            options:
+              maximumFractionDigits: 1
+        - label: NVMe
+          query: node_hwmon_temp_celsius{job="node-exporter",instance="192.168.50.10:9100",sensor="temp1"}
+            * on(instance,job,chip) group_left node_hwmon_chip_names{job="node-exporter",instance="192.168.50.10:9100",chip_name="nvme"}
+          format:
+            type: number
+            suffix: °C
+            options:
+              maximumFractionDigits: 1
+  - Server Uptime:
+      icon: mdi-clock-outline-#38BDF8
+      description: Ubuntu Host
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Uptime
+          query: (time() - node_boot_time_seconds{job="node-exporter",instance="192.168.50.10:9100"})
+            / 3600
+          format:
+            type: number
+            suffix: ' h'
+            options:
+              maximumFractionDigits: 1
+  - Network Traffic:
+      icon: mdi-lan-#22C55E
+      description: Ethernet - eno1
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: RX
+          query: rate(node_network_receive_bytes_total{job="node-exporter",instance="192.168.50.10:9100",device="eno1"}[5m])
+            / 1000
+          format:
+            type: number
+            suffix: ' kB/s'
+            options:
+              maximumFractionDigits: 2
+        - label: TX
+          query: rate(node_network_transmit_bytes_total{job="node-exporter",instance="192.168.50.10:9100",device="eno1"}[5m])
+            / 1000
+          format:
+            type: number
+            suffix: ' kB/s'
+            options:
+              maximumFractionDigits: 2
+  - Docker Containers:
+      icon: mdi-docker-#2496ED
+      description: cAdvisor Monitoring
+      href: https://grafana.lab.example/d/homelab-docker-monitoring
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Running
+          query: count(max by(name)(container_last_seen{job="cadvisor",image!="",name!=""}
+            > time() - 120)) or (0 * (up{job="cadvisor"} == 1))
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0
+  - Kubernetes Cluster:
+      icon: mdi-kubernetes-#326CE5
+      description: K3s Cluster Status
+      href: https://k8s.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Nodes
+          query: sum(kube_node_status_condition{condition="Ready",status="true"})
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0
+        - label: Running
+          query: sum(kube_pod_status_phase{phase="Running"})
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0
+        - label: Pending
+          query: sum(kube_pod_status_phase{phase="Pending"})
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0
+        - label: Failed
+          query: sum(kube_pod_status_phase{phase="Failed"})
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0
+  - System Alerts:
+      icon: mdi-shield-check-#22C55E
+      description: Prometheus Alert Rules
+      href: https://grafana.lab.example
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Firing
+          query: count(ALERTS{alertstate="firing",alertname!~"Watchdog|InfoInhibitor"})
+            or vector(0)
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0
+- Server Information:
+  - Hardware:
+      icon: mdi-chip-#EF4444
+      description: Ryzen 5 PRO 2400GE | 4C/8T | 21.91 GiB RAM | Radeon Vega
+  - Storage:
+      icon: mdi-harddisk-#60A5FA
+      description: Micron 2450 256 GB NVMe | 2 x WD 2 TB USB HDD
+  - Operating System:
+      icon: mdi-ubuntu-#E95420
+      description: Ubuntu 26.04.1 LTS | Kernel 7.0.0-44-generic
+  - Network:
+      icon: mdi-lan-#22C55E
+      description: homelab-node | 192.168.50.10/24 | eno1
+  - Container Platform:
+      icon: mdi-docker-#2496ED
+      description: Docker 29.10.1 | Compose 2.40.3
+  - Orchestration:
+      icon: mdi-kubernetes-#326CE5
+      description: K3s v1.37.2+k3s1
+- Contabo VPS:
+  - CPU Usage:
+      icon: mdi-cpu-64-bit-#EF4444
+      description: 6 logical CPUs
+      href: https://grafana.lab.example/d/homelab-infrastructure-servers?var-instance=contabo
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Usage
+          query: 100 * (1 - avg(rate(node_cpu_seconds_total{job="contabo-node-exporter",instance="contabo",mode="idle"}[5m])))
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+  - Memory Usage:
+      icon: mdi-memory-#A78BFA
+      description: Physical Memory - 11.43 GiB
+      href: https://grafana.lab.example/d/homelab-infrastructure-servers?var-instance=contabo
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Used
+          query: 100 * (1 - node_memory_MemAvailable_bytes{job="contabo-node-exporter",instance="contabo"}
+            / node_memory_MemTotal_bytes{job="contabo-node-exporter",instance="contabo"})
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+  - System Disk:
+      icon: mdi-harddisk-#60A5FA
+      description: 199 GiB - XFS
+      href: https://grafana.lab.example/d/homelab-infrastructure-servers?var-instance=contabo
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Used
+          query: 100 * (1 - node_filesystem_avail_bytes{job="contabo-node-exporter",instance="contabo",mountpoint="/"}
+            / node_filesystem_size_bytes{job="contabo-node-exporter",instance="contabo",mountpoint="/"})
+          format:
+            type: number
+            suffix: '%'
+            options:
+              maximumFractionDigits: 1
+        - label: Available
+          query: node_filesystem_avail_bytes{job="contabo-node-exporter",instance="contabo",mountpoint="/"}
+          format:
+            type: bbytes
+  - Server Uptime:
+      icon: mdi-clock-outline-#38BDF8
+      description: AlmaLinux 9.9
+      href: https://grafana.lab.example/d/homelab-infrastructure-servers?var-instance=contabo
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: Uptime
+          query: (time() - node_boot_time_seconds{job="contabo-node-exporter",instance="contabo"})
+            / 86400
+          format:
+            type: number
+            suffix: ' days'
+            options:
+              maximumFractionDigits: 1
+  - Network Traffic:
+      icon: mdi-lan-#22C55E
+      description: Ethernet - eth0
+      href: https://grafana.lab.example/d/homelab-infrastructure-servers?var-instance=contabo
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: RX
+          query: rate(node_network_receive_bytes_total{job="contabo-node-exporter",instance="contabo",device="eth0"}[5m])
+            / 1000
+          format:
+            type: number
+            suffix: ' kB/s'
+            options:
+              maximumFractionDigits: 2
+        - label: TX
+          query: rate(node_network_transmit_bytes_total{job="contabo-node-exporter",instance="contabo",device="eth0"}[5m])
+            / 1000
+          format:
+            type: number
+            suffix: ' kB/s'
+            options:
+              maximumFractionDigits: 2
+  - Monitoring Status:
+      icon: mdi-monitor-dashboard-#22C55E
+      description: Prometheus Node Exporter
+      href: https://grafana.lab.example/d/homelab-infrastructure-servers?var-instance=contabo
+      widget:
+        type: prometheusmetric
+        url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        refreshInterval: 30000
+        metrics:
+        - label: UP
+          query: up{job="contabo-node-exporter",instance="contabo"}
+          format:
+            type: number
+            suffix: ''
+            options:
+              maximumFractionDigits: 0

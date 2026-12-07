@@ -1,0 +1,22 @@
+[Unit]
+Description=HomeLab Contabo Repository Integrity Check (%i)
+RequiresMountsFor=/mnt/homelab
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+
+ExecStart=/usr/local/libexec/homelab-backup/staging-manager.sh /usr/local/libexec/homelab-backup/repository-integrity.sh %i
+
+TimeoutStartSec=14400
+TimeoutStopSec=120
+
+Nice=15
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=homelab-contabo-integrity-%i

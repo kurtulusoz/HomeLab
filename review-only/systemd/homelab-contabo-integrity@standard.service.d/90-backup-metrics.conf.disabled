@@ -1,0 +1,3 @@
+[Service]
+ExecStartPre=-/usr/local/libexec/homelab-backup/systemd-backup-metrics.sh start integrity_standard
+ExecStopPost=-/usr/local/libexec/homelab-backup/systemd-backup-metrics.sh finish integrity_standard

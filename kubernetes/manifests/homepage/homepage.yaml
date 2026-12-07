@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+  namespace: management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homepage
+  template:
+    metadata:
+      labels:
+        app: homepage
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: homepage
+        image: ghcr.io/gethomepage/homepage@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18
+        ports:
+        - containerPort: 3000
+        env:
+        - name: TZ
+          value: Europe/Istanbul
+        - name: HOMEPAGE_ALLOWED_HOSTS
+          value: localhost:13000,127.0.0.1:13000,home.home.arpa,home.lab.example,localhost:3000,127.0.0.1:3000
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        readinessProbe:
+          httpGet:
+            path: /api/healthcheck
+            httpHeaders:
+            - name: Host
+              value: localhost:3000
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+        - name: logs
+          mountPath: /app/config/logs
+        imagePullPolicy: IfNotPresent
+      volumes:
+      - name: config-source
+        configMap:
+          name: homepage-config
+      - name: config
+        emptyDir: {}
+      - name: logs
+        emptyDir: {}
+      initContainers:
+      - name: prepare-config
+        image: busybox:1.37
+        command:
+        - sh
+        - -c
+        - cp -L /source/* /config/ && chmod -R u+rwX /config
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        volumeMounts:
+        - name: config-source
+          mountPath: /source
+          readOnly: true
+        - name: config
+          mountPath: /config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage
+  namespace: management
+spec:
+  type: ClusterIP
+  selector:
+    app: homepage
+  ports:
+  - port: 3000
+    targetPort: 3000

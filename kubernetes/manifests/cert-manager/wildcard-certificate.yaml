@@ -1,0 +1,41 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homelab-wildcard
+  namespace: ingress
+spec:
+  secretName: homelab-wildcard-tls
+
+  duration: 2160h
+  renewBefore: 720h
+
+  privateKey:
+    algorithm: RSA
+    size: 2048
+    rotationPolicy: Always
+
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
+
+  dnsNames:
+    - home.home.arpa
+    - k8s.home.arpa
+    - grafana.home.arpa
+    - prometheus.home.arpa
+    - status.home.arpa
+    - alertmanager.home.arpa
+    - jenkins.home.arpa
+    - argocd.home.arpa
+    - registry.home.arpa
+    - jellyfin.home.arpa
+    - backup.home.arpa
+    - dns.home.arpa
+    - mail.home.arpa
+    - pki.home.arpa
+
+  issuerRef:
+    name: homelab-ca
+    kind: ClusterIssuer
+    group: cert-manager.io

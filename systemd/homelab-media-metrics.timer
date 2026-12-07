@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect HomeLab Media Server Metrics
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

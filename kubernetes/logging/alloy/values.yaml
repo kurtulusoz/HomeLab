@@ -1,0 +1,72 @@
+controller:
+  type: daemonset
+  hostNetwork: false
+  hostPID: false
+
+alloy:
+  configMap:
+    create: true
+
+  clustering:
+    enabled: false
+
+  storagePath: /tmp/alloy
+
+  mounts:
+    varlog: false
+    dockercontainers: false
+
+  securityContext:
+    privileged: false
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+rbac:
+  create: true
+
+  rules:
+    - apiGroups:
+        - ""
+      resources:
+        - pods
+        - pods/log
+      verbs:
+        - get
+        - list
+        - watch
+
+    - apiGroups:
+        - ""
+      resources:
+        - namespaces
+      verbs:
+        - get
+        - list
+        - watch
+
+serviceAccount:
+  create: true
+
+service:
+  enabled: true
+  type: ClusterIP
+
+serviceMonitor:
+  enabled: false
+
+ingress:
+  enabled: false
+
+crds:
+  create: false

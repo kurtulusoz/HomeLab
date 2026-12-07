@@ -1,0 +1,42 @@
+{
+  "apiVersion": "monitoring.coreos.com/v1",
+  "kind": "PrometheusRule",
+  "metadata": {
+    "name": "homelab-media-alerts",
+    "namespace": "monitoring",
+    "labels": {}
+  },
+  "spec": {
+    "groups": [
+      {
+        "name": "homelab.media",
+        "rules": [
+          {
+            "alert": "HomeLabJellyfinDown",
+            "expr": "homelab_jellyfin_up == 0",
+            "for": "2m",
+            "labels": {
+              "severity": "warning"
+            },
+            "annotations": {
+              "summary": "Jellyfin Media Server is unhealthy",
+              "description": "Jellyfin health check failed for 2 minutes."
+            }
+          },
+          {
+            "alert": "HomeLabMediaMetricsStale",
+            "expr": "(time() - homelab_media_metrics_timestamp_seconds > 180) or absent(homelab_media_metrics_timestamp_seconds)",
+            "for": "2m",
+            "labels": {
+              "severity": "warning"
+            },
+            "annotations": {
+              "summary": "Media metrics collector is stale or missing",
+              "description": "Check homelab-media-metrics.timer."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

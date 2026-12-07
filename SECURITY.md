@@ -1,0 +1,3 @@
+# Security
+
+Do not publish live credentials, `.env`, Kubernetes Secrets, CA/private keys, kubeconfig, databases, logs or backup data. Base64 is not encryption. Restrict admin UIs and Docker/exporter ports to trusted LAN/tailnet clients; Docker port publishing can bypass host firewall assumptions. Rotate any credentials that appeared in prior source exports. The combined NAS module requires local Samba credentials. Do not paste secrets into issue reports. Before public release, review all source files and Git history, run a dedicated secret scanner and check third-party licenses. Backup review scripts are intentionally blocked.

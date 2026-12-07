@@ -1,0 +1,29 @@
+title: My HomeLab
+theme: dark
+color: zinc
+headerStyle: clean
+statusStyle: dot
+layout:
+  System Resources:
+    style: row
+    columns: 4
+  Home Services:
+    style: row
+    columns: 3
+  Infrastructure:
+    style: row
+    columns: 3
+  Monitoring:
+    style: row
+    columns: 3
+  System Overview:
+    style: row
+    columns: 3
+  Server Information:
+    style: row
+    columns: 3
+  Contabo VPS:
+    style: row
+    columns: 3
+cardBlur: md
+blockStyle: refined

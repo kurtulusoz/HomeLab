@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: homelab-loki
+  namespace: logging
+  labels:
+    release: monitoring
+    app: homelab-logging
+spec:
+  jobLabel: app.kubernetes.io/name
+
+  namespaceSelector:
+    matchNames:
+      - logging
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+      app.kubernetes.io/instance: loki
+      app.kubernetes.io/component: single-binary
+
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s
+
+      relabelings:
+        - sourceLabels:
+            - __meta_kubernetes_service_name
+          regex: loki
+          action: keep

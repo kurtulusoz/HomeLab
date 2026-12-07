@@ -1,0 +1,17 @@
+# Reference example, not a live export.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin_media
+    restart: unless-stopped
+    ports:
+      - "${JELLYFIN_BIND_IP:?set JELLYFIN_BIND_IP}:8096:8096"
+    environment:
+      TZ: Europe/Istanbul
+    volumes:
+      - ./tools/config/jellyfin:/config
+      - ./tools/cache/jellyfin:/cache
+      - ${NAS_DATA_DIR:?set NAS_DATA_DIR}:/media:ro
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}

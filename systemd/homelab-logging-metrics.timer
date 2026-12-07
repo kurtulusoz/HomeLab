@@ -1,0 +1,11 @@
+[Unit]
+Description=Collect HomeLab Logging Metrics Every Minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Unit=homelab-logging-metrics.service
+
+[Install]
+WantedBy=timers.target

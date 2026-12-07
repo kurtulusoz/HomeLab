@@ -1,0 +1,3 @@
+prometheus-node-exporter:
+  extraArgs:
+    - --collector.textfile.directory=/host/root/var/lib/node_exporter/textfile_collector

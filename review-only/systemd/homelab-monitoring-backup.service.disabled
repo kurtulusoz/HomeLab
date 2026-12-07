@@ -1,0 +1,25 @@
+[Unit]
+Description=HomeLab Monitoring Encrypted Backup
+Wants=network-online.target
+After=network-online.target k3s.service
+Requires=k3s.service
+RequiresMountsFor=/mnt/homelab /mnt/nas
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+
+Environment=KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+ExecStart=/usr/local/sbin/homelab-monitoring-backup.sh
+
+TimeoutStartSec=2h
+
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+StandardOutput=journal
+StandardError=journal

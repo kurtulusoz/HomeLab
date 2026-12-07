@@ -1,0 +1,2068 @@
+{
+  "id": null,
+  "uid": "homelab-docker-monitoring",
+  "title": "Infrastructure / Docker Monitoring",
+  "description": "Docker container monitoring via cAdvisor",
+  "tags": [
+    "docker",
+    "homelab",
+    "contabo"
+  ],
+  "timezone": "Europe/Istanbul",
+  "schemaVersion": 39,
+  "version": 6,
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "server",
+        "label": "Server",
+        "type": "custom",
+        "query": "HomeLab : cadvisor, Contabo : contabo-cadvisor",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "cadvisor|contabo-cadvisor",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "hide": 0
+      },
+      {
+        "name": "project",
+        "label": "Compose Project",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "query_result(count by(project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))))",
+        "definition": "query_result(count by(project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))))",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "/project=\"([^\"]+)\"/"
+      },
+      {
+        "name": "container",
+        "label": "Container",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "query_result(count by(container)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))))",
+        "definition": "query_result(count by(container)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))))",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "/container=\"([^\"]+)\"/"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 11,
+      "title": "HomeLab Containers",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(max by(job,name) (container_last_seen{job=\"cadvisor\",image!=\"\",name!=\"\"} > time()-120))",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Contabo Containers",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(max by(job,name) (container_last_seen{job=\"contabo-cadvisor\",image!=\"\",name!=\"\"} > time()-120))",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Total Running Containers",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(max by(job,name)(container_last_seen{job=~\"cadvisor|contabo-cadvisor\",image!=\"\",name!=\"\"} > time()-120))",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Selected Docker CPU",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"}[5m])) / sum(machine_cpu_cores{job=~\"$server\"})",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "Selected Docker RAM",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(container_memory_working_set_bytes{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"})",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Docker RAM / Host Capacity",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (sum(container_memory_working_set_bytes{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"})) / sum(machine_memory_bytes{job=~\"$server\"})",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "Active Compose Projects",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by(job,container_label_com_docker_compose_project)(container_last_seen{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\",container_label_com_docker_compose_project!=\"\"} > time()-120))",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "HomeLab cAdvisor",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(up{job=\"cadvisor\"}) or vector(0)",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "title": "Contabo cAdvisor",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(up{job=\"contabo-cadvisor\"}) or vector(0)",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 33,
+      "title": "HomeLab Health Collector",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(max(time() - docker_health_metrics_timestamp_seconds{server=\"homelab\",job=\"node-exporter\"}) < bool 150) * min(up{job=\"node-exporter\"}) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "STALE / DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 34,
+      "title": "Contabo Health Collector",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(max(time() - docker_health_metrics_timestamp_seconds{server=\"contabo\",job=\"contabo-node-exporter\"}) < bool 150) * min(up{job=\"contabo-node-exporter\"}) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "STALE / DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 35,
+      "title": "Docker Compose — Project Health",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "(count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "(count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"healthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"healthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "(count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "E",
+          "expr": "(count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"not-configured\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"not-configured\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "F",
+          "expr": "(count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "G",
+          "expr": "(count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status!=\"running\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status!=\"running\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "H",
+          "expr": "5 * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) + 4 * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0) + 3 * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0) + 2 * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"healthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"healthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"not-configured\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"not-configured\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0) + (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"unhealthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"starting\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"healthy\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"healthy\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) == bool 0) * (((count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"not-configured\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",status=\"running\",health=\"not-configured\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\")))) or on(server,project) (0 * count by(server,project)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",project!=\"standalone\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",project!=\"standalone\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))))) > bool 0)",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "server": "Server",
+              "project": "Compose Project",
+              "Value #A": "Total",
+              "Value #B": "Running",
+              "Value #C": "Healthy",
+              "Value #D": "Unhealthy",
+              "Value #E": "Unchecked",
+              "Value #F": "Starting",
+              "Value #G": "Stopped",
+              "Value #H": "Health"
+            },
+            "indexByName": {
+              "server": 0,
+              "project": 1,
+              "Value #H": 2,
+              "Value #A": 3,
+              "Value #B": 4,
+              "Value #C": 5,
+              "Value #D": 6,
+              "Value #E": 7,
+              "Value #F": 8,
+              "Value #G": 9
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Healthy"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "gray",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unhealthy"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "gray",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unchecked"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "gray",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Starting"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "gray",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stopped"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "gray",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "homelab": {
+                        "text": "HomeLab"
+                      },
+                      "contabo": {
+                        "text": "Contabo"
+                      },
+                      "192.168.50.10:9100": {
+                        "text": "HomeLab"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Compose Project"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 245
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Healthy",
+                        "color": "green"
+                      },
+                      "1": {
+                        "text": "Unchecked",
+                        "color": "gray"
+                      },
+                      "2": {
+                        "text": "Partial",
+                        "color": "orange"
+                      },
+                      "3": {
+                        "text": "Starting",
+                        "color": "yellow"
+                      },
+                      "4": {
+                        "text": "Unhealthy",
+                        "color": "red"
+                      },
+                      "5": {
+                        "text": "Stopped",
+                        "color": "gray"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Server",
+            "desc": false
+          }
+        ]
+      },
+      "description": "Health summary of running containers. Stopped containers are counted separately. Unchecked means no configured healthcheck."
+    },
+    {
+      "id": 36,
+      "title": "Docker Compose — Container Health",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(server,project,service,container,status,health)(((label_replace(label_replace(docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",exported_container=~\"$container\",exported_container!=\"\"},\"container\",\"$1\",\"exported_container\",\"(.+)\"),\"service\",\"$1\",\"exported_service\",\"(.+)\") or docker_container_info{job=~\"node-exporter|contabo-node-exporter\",project=~\"$project\",container=~\"$container\",exported_container=\"\"}) and on(server) ((time() - docker_health_metrics_timestamp_seconds{job=~\"node-exporter|contabo-node-exporter\"} < 150)) and on(server) (label_replace(up{job=~\"$server\",job=\"cadvisor\"},\"server\",\"homelab\",\"job\",\".*\") or label_replace(up{job=~\"$server\",job=\"contabo-cadvisor\"},\"server\",\"contabo\",\"job\",\".*\"))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "Value #A": true
+            },
+            "renameByName": {
+              "server": "Server",
+              "project": "Compose Project",
+              "service": "Service",
+              "container": "Container",
+              "status": "State",
+              "health": "Healthcheck"
+            },
+            "indexByName": {
+              "server": 0,
+              "project": 1,
+              "service": 2,
+              "container": 3,
+              "status": 4,
+              "health": 5
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Healthcheck"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "healthy": {
+                        "text": "Healthy",
+                        "color": "green"
+                      },
+                      "unhealthy": {
+                        "text": "Unhealthy",
+                        "color": "red"
+                      },
+                      "not-configured": {
+                        "text": "Unchecked",
+                        "color": "orange"
+                      },
+                      "starting": {
+                        "text": "Starting",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "running": {
+                        "text": "Running",
+                        "color": "green"
+                      },
+                      "exited": {
+                        "text": "Exited",
+                        "color": "orange"
+                      },
+                      "created": {
+                        "text": "Created",
+                        "color": "gray"
+                      },
+                      "restarting": {
+                        "text": "Restarting",
+                        "color": "red"
+                      },
+                      "dead": {
+                        "text": "Dead",
+                        "color": "red"
+                      },
+                      "paused": {
+                        "text": "Paused",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "homelab": {
+                        "text": "HomeLab"
+                      },
+                      "contabo": {
+                        "text": "Contabo"
+                      },
+                      "192.168.50.10:9100": {
+                        "text": "HomeLab"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Compose Project"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Compose Project",
+            "desc": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "title": "Infrastructure — Disk Storage",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(instance,mountpoint,device,fstype)(node_filesystem_size_bytes{job=~\"node-exporter|contabo-node-exporter\",mountpoint=~\"/|/mnt/homelab|/mnt/nas\",device_error=\"\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "(max by(instance,mountpoint,device,fstype)(node_filesystem_size_bytes{job=~\"node-exporter|contabo-node-exporter\",mountpoint=~\"/|/mnt/homelab|/mnt/nas\",device_error=\"\"}) - max by(instance,mountpoint,device,fstype)(node_filesystem_avail_bytes{job=~\"node-exporter|contabo-node-exporter\",mountpoint=~\"/|/mnt/homelab|/mnt/nas\",device_error=\"\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "max by(instance,mountpoint,device,fstype)(node_filesystem_avail_bytes{job=~\"node-exporter|contabo-node-exporter\",mountpoint=~\"/|/mnt/homelab|/mnt/nas\",device_error=\"\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "100 * (1 - max by(instance,mountpoint,device,fstype)(node_filesystem_avail_bytes{job=~\"node-exporter|contabo-node-exporter\",mountpoint=~\"/|/mnt/homelab|/mnt/nas\",device_error=\"\"}) / max by(instance,mountpoint,device,fstype)(node_filesystem_size_bytes{job=~\"node-exporter|contabo-node-exporter\",mountpoint=~\"/|/mnt/homelab|/mnt/nas\",device_error=\"\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "instance": "Server",
+              "mountpoint": "Mount",
+              "device": "Device",
+              "fstype": "Filesystem",
+              "Value #A": "Capacity",
+              "Value #B": "Used / Reserved",
+              "Value #C": "Available",
+              "Value #D": "Usage"
+            },
+            "indexByName": {
+              "instance": 0,
+              "mountpoint": 1,
+              "device": 2,
+              "fstype": 3,
+              "Value #A": 4,
+              "Value #B": 5,
+              "Value #C": 6,
+              "Value #D": 7
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used / Reserved"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Usage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 70
+                    },
+                    {
+                      "color": "red",
+                      "value": 85
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "homelab": {
+                        "text": "HomeLab"
+                      },
+                      "contabo": {
+                        "text": "Contabo"
+                      },
+                      "192.168.50.10:9100": {
+                        "text": "HomeLab"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mount"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "CPU Usage by Container",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job,name) (rate(container_cpu_usage_seconds_total{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"}[5m])) * 100",
+          "legendFormat": "{{job}} / {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Memory Usage by Container",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job,name) (container_memory_working_set_bytes{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"})",
+          "legendFormat": "{{job}} / {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Network Received",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job,name) (rate(container_network_receive_bytes_total{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"}[5m]))",
+          "legendFormat": "{{job}} / {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Network Transmitted",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 59,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job,name) (rate(container_network_transmit_bytes_total{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"}[5m]))",
+          "legendFormat": "{{job}} / {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Disk Read I/O",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job,name) (rate(container_fs_reads_bytes_total{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"}[5m]))",
+          "legendFormat": "{{job}} / {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Disk Write I/O",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 68,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job,name) (rate(container_fs_writes_bytes_total{job=~\"$server\",image!=\"\",name!=\"\",container_label_com_docker_compose_project=~\"$project\",name=~\"$container\"}[5m]))",
+          "legendFormat": "{{job}} / {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

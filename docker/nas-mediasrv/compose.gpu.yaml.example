@@ -1,0 +1,7 @@
+services:
+  jellyfin:
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:?set RENDER_GID}"
+      - "${VIDEO_GID:?set VIDEO_GID}"

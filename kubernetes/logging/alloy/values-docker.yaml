@@ -1,0 +1,58 @@
+alloy:
+  storagePath: /var/lib/alloy
+
+  mounts:
+    extra:
+      - name: host-docker-logs
+        mountPath: /var/log/homelab-docker
+        readOnly: true
+
+      - name: alloy-state
+        mountPath: /var/lib/alloy
+
+      - name: host-journal
+        mountPath: /var/log/journal
+        readOnly: true
+
+      - name: runtime-journal
+        mountPath: /run/log/journal
+        readOnly: true
+
+      - name: host-machine-id
+        mountPath: /etc/machine-id
+        readOnly: true
+
+controller:
+
+  volumes:
+    extra:
+      - name: host-docker-logs
+        hostPath:
+          path: /mnt/homelab/kubernetes/logging/docker-logs
+          type: Directory
+
+      - name: alloy-state
+        hostPath:
+          path: /mnt/homelab/kubernetes/logging/alloy/state
+          type: Directory
+
+      - name: host-journal
+        hostPath:
+          path: /var/log/journal
+          type: Directory
+
+      - name: runtime-journal
+        hostPath:
+          path: /run/log/journal
+          type: Directory
+
+      - name: host-machine-id
+        hostPath:
+          path: /etc/machine-id
+          type: File
+
+global:
+  podSecurityContext:
+    supplementalGroups:
+      - 999
+      - 4

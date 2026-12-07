@@ -1,0 +1,28 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-internal-wildcard
+  namespace: ingress
+spec:
+  secretName: lab-internal-wildcard-tls
+  duration: 2160h
+  renewBefore: 720h
+
+  privateKey:
+    algorithm: RSA
+    size: 2048
+    rotationPolicy: Always
+
+  issuerRef:
+    name: homelab-ca
+    kind: ClusterIssuer
+    group: cert-manager.io
+
+  dnsNames:
+    - "*.lab.example"
+    - "lab.example"
+
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth

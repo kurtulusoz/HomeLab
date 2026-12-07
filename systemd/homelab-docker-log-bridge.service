@@ -1,0 +1,35 @@
+[Unit]
+Description=HomeLab Docker Log Bridge V2
+After=docker.service
+Requires=docker.service
+RequiresMountsFor=/mnt/homelab
+
+[Service]
+Type=simple
+User=root
+Group=root
+UMask=0077
+
+ExecStart=/usr/bin/python3 /usr/local/sbin/homelab-docker-log-bridge.py
+
+Restart=always
+RestartSec=10s
+TimeoutStopSec=30s
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+ReadWritePaths=/mnt/homelab/kubernetes/logging/docker-logs
+ReadWritePaths=/mnt/homelab/kubernetes/logging/docker-bridge/state
+
+CPUQuota=50%
+MemoryMax=256M
+TasksMax=128
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

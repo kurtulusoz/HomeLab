@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily HomeLab Monitoring Backup
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Europe/Istanbul
+Persistent=true
+AccuracySec=1s
+Unit=homelab-monitoring-backup.service
+
+[Install]
+WantedBy=timers.target

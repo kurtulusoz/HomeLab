@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: uptime-kuma
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  scrapeInterval: 60s
+  scrapeTimeout: 15s
+  metricsPath: /metrics
+  scheme: HTTP
+  staticConfigs:
+    - targets:
+        - uptime-kuma.management.svc.cluster.local:3001
+      labels:
+        server: homelab
+  basicAuth:
+    username:
+      name: uptime-kuma-prometheus-auth
+      key: username
+    password:
+      name: uptime-kuma-prometheus-auth
+      key: api-key

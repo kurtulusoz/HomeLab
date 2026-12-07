@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly Contabo Full Backup Chain to HomeLab
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 Europe/Istanbul
+Persistent=true
+AccuracySec=1s
+RandomizedDelaySec=0
+Unit=homelab-contabo-weekly.service
+
+[Install]
+WantedBy=timers.target

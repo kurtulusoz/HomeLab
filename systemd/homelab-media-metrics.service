@@ -1,0 +1,8 @@
+[Unit]
+Description=HomeLab Media Server Metrics Collector
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/homelab-monitoring/media-metrics.sh
+TimeoutStartSec=30

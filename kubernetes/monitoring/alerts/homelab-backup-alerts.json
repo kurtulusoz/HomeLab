@@ -1,0 +1,302 @@
+{
+  "apiVersion": "monitoring.coreos.com/v1",
+  "kind": "PrometheusRule",
+  "metadata": {
+    "name": "homelab-contabo-backup-alerts",
+    "namespace": "monitoring",
+    "labels": {
+      "release": "monitoring",
+      "app": "homelab-backup"
+    }
+  },
+  "spec": {
+    "groups": [
+      {
+        "name": "homelab.contabo.backup",
+        "interval": "30s",
+        "rules": [
+          {
+            "alert": "DailyBackupFailed",
+            "expr": "homelab_backup_success{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"daily\"} == 0",
+            "for": "2m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "daily"
+            },
+            "annotations": {
+              "summary": "Daily Contabo backup failed",
+              "description": "The last recorded backup execution failed. Inspect the corresponding systemd journal.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "WeeklyBackupFailed",
+            "expr": "homelab_backup_success{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"weekly\"} == 0",
+            "for": "2m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "weekly"
+            },
+            "annotations": {
+              "summary": "Weekly Contabo backup failed",
+              "description": "The last recorded backup execution failed. Inspect the corresponding systemd journal.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "RepositoryIntegrityFailed",
+            "expr": "homelab_backup_success{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=~\"integrity_standard|integrity_full\"} == 0",
+            "for": "2m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "Restic integrity check failed",
+              "description": "Repository integrity task {{ $labels.task }} reported a failure.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "DailyBackupOverdue",
+            "expr": "(time() - (homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"daily\"} > 0) > 93600) or ((absent(homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"daily\"} > 0)) and on() (vector(time()) > 1796263800))",
+            "for": "5m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "daily"
+            },
+            "annotations": {
+              "summary": "Daily Contabo backup is overdue",
+              "description": "No successful execution recorded within the allowed interval for daily.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "WeeklyBackupOverdue",
+            "expr": "(time() - (homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"weekly\"} > 0) > 691200) or ((absent(homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"weekly\"} > 0)) and on() (vector(time()) > 1796605200))",
+            "for": "5m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "weekly"
+            },
+            "annotations": {
+              "summary": "Weekly Contabo backup is overdue",
+              "description": "No successful execution recorded within the allowed interval for weekly.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "StandardIntegrityOverdue",
+            "expr": "(time() - (homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"integrity_standard\"} > 0) > 691200) or ((absent(homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"integrity_standard\"} > 0)) and on() (vector(time()) > 1796796000))",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "integrity_standard"
+            },
+            "annotations": {
+              "summary": "Standard repository integrity check is overdue",
+              "description": "No successful execution recorded within the allowed interval for integrity_standard.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "FullIntegrityOverdue",
+            "expr": "(time() - (homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"integrity_full\"} > 0) > 3024000) or ((absent(homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"integrity_full\"} > 0)) and on() (vector(time()) > 1798785000))",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "integrity_full"
+            },
+            "annotations": {
+              "summary": "Full repository integrity check is overdue",
+              "description": "No successful execution recorded within the allowed interval for integrity_full.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "StagingStorageWarning",
+            "expr": "((100 * homelab_backup_staging_used_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} / homelab_backup_staging_size_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"}) >= 75) and ((100 * homelab_backup_staging_used_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} / homelab_backup_staging_size_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"}) < 90)",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "Encrypted staging usage is high",
+              "description": "Storage usage is {{ $value | printf \"%.1f\" }}%.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "StagingStorageCritical",
+            "expr": "(100 * homelab_backup_staging_used_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} / homelab_backup_staging_size_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"}) >= 90",
+            "for": "5m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "Encrypted staging usage is critical",
+              "description": "Storage usage is {{ $value | printf \"%.1f\" }}%.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "BackupDiskWarning",
+            "expr": "((100 * homelab_backup_disk_used_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} / homelab_backup_disk_size_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"}) >= 75) and ((100 * homelab_backup_disk_used_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} / homelab_backup_disk_size_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"}) < 90)",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "HomeLab backup disk usage is high",
+              "description": "Storage usage is {{ $value | printf \"%.1f\" }}%.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "BackupDiskCritical",
+            "expr": "(100 * homelab_backup_disk_used_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} / homelab_backup_disk_size_bytes{job=\"node-exporter\",instance=\"192.168.50.10:9100\"}) >= 90",
+            "for": "5m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "HomeLab backup disk usage is critical",
+              "description": "Storage usage is {{ $value | printf \"%.1f\" }}%.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "StorageMetricsStale",
+            "expr": "(time() - homelab_backup_storage_last_collection_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} > 93600) or absent(homelab_backup_storage_last_collection_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\"})",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "Backup storage metrics are stale",
+              "description": "Storage metrics have not been updated within the last 26 hours or are missing.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "BackupMetricsCollectorError",
+            "expr": "node_textfile_scrape_error{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} > 0",
+            "for": "2m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "Node Exporter textfile collector error",
+              "description": "Node Exporter could not read one or more Prometheus textfile metrics.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "BackupNodeExporterDown",
+            "expr": "(up{job=\"node-exporter\",instance=\"192.168.50.10:9100\"} == 0) or absent(up{job=\"node-exporter\",instance=\"192.168.50.10:9100\"})",
+            "for": "5m",
+            "labels": {
+              "severity": "critical",
+              "component": "backup",
+              "backup_target": "contabo"
+            },
+            "annotations": {
+              "summary": "HomeLab backup monitoring is unavailable",
+              "description": "Prometheus cannot scrape the HomeLab Node Exporter.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "DailyCleanupFailed",
+            "expr": "homelab_backup_success{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"cleanup_daily\"} == 0",
+            "for": "2m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "cleanup_daily"
+            },
+            "annotations": {
+              "summary": "Daily archive cleanup failed",
+              "description": "Daily Contabo source or HomeLab staging cleanup reported a failure.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "WeeklyCleanupFailed",
+            "expr": "homelab_backup_success{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"cleanup_weekly\"} == 0",
+            "for": "2m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "cleanup_weekly"
+            },
+            "annotations": {
+              "summary": "Weekly archive cleanup failed",
+              "description": "Weekly archive cleanup failed. Restic retention may have been skipped.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "DailyCleanupOverdue",
+            "expr": "(time() - (homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"cleanup_daily\"} > 0) > 93600) or ((absent(homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"cleanup_daily\"} > 0)) and on() (vector(time()) > 1796267400))",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "cleanup_daily"
+            },
+            "annotations": {
+              "summary": "Daily archive cleanup is overdue",
+              "description": "No successful execution recorded within the allowed interval for cleanup_daily.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          },
+          {
+            "alert": "WeeklyCleanupOverdue",
+            "expr": "(time() - (homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"cleanup_weekly\"} > 0) > 691200) or ((absent(homelab_backup_last_success_timestamp_seconds{job=\"node-exporter\",instance=\"192.168.50.10:9100\",task=\"cleanup_weekly\"} > 0)) and on() (vector(time()) > 1796605200))",
+            "for": "5m",
+            "labels": {
+              "severity": "warning",
+              "component": "backup",
+              "backup_target": "contabo",
+              "task": "cleanup_weekly"
+            },
+            "annotations": {
+              "summary": "Weekly archive cleanup is overdue",
+              "description": "No successful execution recorded within the allowed interval for cleanup_weekly.",
+              "dashboard_url": "https://grafana.lab.example/d/homelab-backup-monitoring"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

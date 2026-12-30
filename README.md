@@ -542,3 +542,11 @@ Upstream documentation for installing and adapting individual components:
 ---
 
 Documentation v1.3 — adapted from the anonymized HomeLab & Contabo Public Edition v1.2 and the repository review v4. The version numbers describe documentation/review revisions, not a tagged software release. Built for practical self-hosting, learning and reproducible infrastructure design.
+
+## About the Author
+
+This project is part of my hands-on work in Linux infrastructure, DevOps automation, containerization, monitoring, and self-hosted systems.
+
+For more information about my engineering experience, projects, and technical publications, visit my portfolio:
+
+**https://www.kurtulusoz.com.tr/**
